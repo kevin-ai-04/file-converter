@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>File Converter</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, "Segoe UI Variable", "Segoe UI", sans-serif;
+        background: #0c0d10;
+        color: #f4f5f7;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(circle at 50% 0%, rgba(102, 92, 255, 0.16), transparent 40%),
+          #0c0d10;
+      }
+
+      main { width: min(680px, calc(100vw - 48px)); }
+      header { margin-bottom: 24px; }
+      h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.03em; }
+      header p, .hint { margin: 0; color: #989ca6; }
+
+      #drop-zone {
+        min-height: 250px;
+        display: grid;
+        place-items: center;
+        padding: 32px;
+        text-align: center;
+        border: 1px dashed #3a3d47;
+        border-radius: 18px;
+        background: rgba(20, 22, 27, 0.86);
+        transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+        user-select: none;
+      }
+
+      #drop-zone.active {
+        border-color: #8076ff;
+        background: rgba(78, 68, 180, 0.18);
+        transform: scale(1.005);
+      }
+
+      .drop-icon { font-size: 34px; margin-bottom: 12px; }
+      #drop-title { display: block; font-size: 17px; font-weight: 650; }
+      #file-summary { display: block; margin-top: 8px; max-width: 520px; color: #aeb2bd; }
+
+      .controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .control {
+        display: grid;
+        gap: 8px;
+        padding: 14px;
+        border: 1px solid #272a31;
+        border-radius: 12px;
+        background: #121419;
+      }
+
+      label { color: #b7bac3; font-size: 13px; }
+      select, input[type="range"] { width: 100%; }
+      select {
+        padding: 8px 10px;
+        border: 1px solid #343741;
+        border-radius: 8px;
+        color: inherit;
+        background: #191c22;
+      }
+
+      .quality-line { display: flex; justify-content: space-between; }
+      #video-controls[hidden], #image-controls[hidden], #crf-controls[hidden] { display: none; }
+
+      button {
+        width: 100%;
+        margin-top: 18px;
+        padding: 12px 18px;
+        border: 0;
+        border-radius: 10px;
+        color: white;
+        background: #675cf5;
+        font: inherit;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      button:disabled { opacity: 0.45; cursor: not-allowed; }
+      #status { min-height: 20px; margin: 12px 2px 0; color: #aeb2bd; font-size: 13px; }
+      #status.error { color: #ff8f8f; }
+
+      @media (max-width: 620px) {
+        main { width: min(100% - 28px, 680px); }
+        .controls { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>File Converter</h1>
+        <p>Fast local conversion. Your files never leave this PC.</p>
+      </header>
+
+      <section id="drop-zone" aria-label="Drop files here">
+        <div>
+          <div class="drop-icon" aria-hidden="true">&#8681;</div>
+          <span id="drop-title">Drop files anywhere in this window</span>
+          <span id="file-summary" class="hint">Images become WebP. Videos become HEVC or AV1.</span>
+        </div>
+      </section>
+
+      <div class="controls">
+        <div class="control">
+          <label for="pipeline">Conversion</label>
+          <select id="pipeline">
+            <option value="image">Image &rarr; WebP</option>
+            <option value="video">Video &rarr; HEVC / AV1</option>
+          </select>
+        </div>
+
+        <div id="image-controls" class="control">
+          <div class="quality-line">
+            <label for="quality">WebP quality</label>
+            <output id="quality-value" for="quality">80</output>
+          </div>
+          <input id="quality" type="range" min="1" max="100" value="80" />
+        </div>
+
+        <div id="video-controls" class="control" hidden>
+          <label for="codec">Video codec</label>
+          <select id="codec">
+            <option value="hevc">HEVC (x265)</option>
+            <option value="av1">AV1 (SVT-AV1)</option>
+          </select>
+        </div>
+
+        <div id="crf-controls" class="control" hidden>
+          <div class="quality-line">
+            <label for="crf">CRF (lower is higher quality)</label>
+            <output id="crf-value" for="crf">28</output>
+          </div>
+          <input id="crf" type="range" min="1" max="63" value="28" />
+        </div>
+      </div>
+
+      <button id="convert" type="button" disabled>Convert files</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </main>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

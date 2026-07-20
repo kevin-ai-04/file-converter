@@ -7,3 +7,10 @@ target/
 # Windows binaries and debug symbols produced by direct rustc builds
 *.exe
 *.pdb
+
+# Node/Tauri dependencies and generated files
+node_modules/
+src-tauri/gen/
+
+# Third-party FFmpeg sidecar (acquire and checksum separately)
+src-tauri/binaries/*.exe
