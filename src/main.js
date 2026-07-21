@@ -1,115 +1,85 @@
-const { invoke } = window.__TAURI__.core;
-const { getCurrentWebview } = window.__TAURI__.webview;
+const APPEARANCE_KEY = "file-converter.appearance.v2";
+const APPEARANCES = new Set(["system", "light", "dark", "reading"]);
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-const state = { paths: [], busy: false };
-const dropZone = document.querySelector("#drop-zone");
-const fileSummary = document.querySelector("#file-summary");
-const pipeline = document.querySelector("#pipeline");
-const quality = document.querySelector("#quality");
-const qualityValue = document.querySelector("#quality-value");
-const imageControls = document.querySelector("#image-controls");
-const videoControls = document.querySelector("#video-controls");
-const crfControls = document.querySelector("#crf-controls");
-const codec = document.querySelector("#codec");
-const crf = document.querySelector("#crf");
-const crfValue = document.querySelector("#crf-value");
-const convertButton = document.querySelector("#convert");
-const status = document.querySelector("#status");
+const root = document.documentElement;
+const views = [...document.querySelectorAll("[data-view]")];
+const themeButtons = [...document.querySelectorAll("[data-theme-choice]")];
 
-function setStatus(message, isError = false) {
-  status.textContent = message;
-  status.classList.toggle("error", isError);
+function storedAppearance() {
+  const stored = window.localStorage.getItem(APPEARANCE_KEY);
+  return APPEARANCES.has(stored) ? stored : "system";
 }
 
-function renderSelection() {
-  convertButton.disabled = state.busy || state.paths.length === 0;
-  fileSummary.textContent = state.paths.length
-    ? state.paths.length + " file" + (state.paths.length === 1 ? "" : "s") +
-      " ready - output will be saved beside each source."
-    : "Images become WebP. Videos become HEVC or AV1.";
+function resolveAppearance(appearance) {
+  if (appearance === "system") {
+    return systemDark.matches ? "dark" : "light";
+  }
+  return appearance;
 }
 
-pipeline.addEventListener("change", () => {
-  const isVideo = pipeline.value === "video";
-  imageControls.hidden = isVideo;
-  videoControls.hidden = !isVideo;
-  crfControls.hidden = !isVideo;
-});
+function applyAppearance(appearance, persist = true) {
+  const next = APPEARANCES.has(appearance) ? appearance : "system";
+  root.dataset.theme = next;
+  root.dataset.resolvedTheme = resolveAppearance(next);
+  root.style.colorScheme = root.dataset.resolvedTheme === "dark" ? "dark" : "light";
 
-quality.addEventListener("input", () => {
-  qualityValue.value = quality.value;
-});
+  themeButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === next));
+  });
 
-crf.addEventListener("input", () => {
-  crfValue.value = crf.value;
-});
+  if (persist) {
+    window.localStorage.setItem(APPEARANCE_KEY, next);
+  }
+}
 
-codec.addEventListener("change", () => {
-  crf.value = codec.value === "av1" ? "32" : "28";
-  crfValue.value = crf.value;
-});
+function renderView(name) {
+  views.forEach((view) => {
+    const active = view.dataset.view === name;
+    view.hidden = !active;
+    view.classList.toggle("is-active", active);
+  });
+  document.body.dataset.currentView = name;
 
-await getCurrentWebview().onDragDropEvent((event) => {
-  if (event.payload.type === "over") {
-    dropZone.classList.add("active");
-  } else if (event.payload.type === "drop") {
-    dropZone.classList.remove("active");
-    state.paths = [...new Set(event.payload.paths)];
-    setStatus("");
-    renderSelection();
+  const focusTarget = name === "settings"
+    ? document.querySelector("[data-go-home]:not(.brand)")
+    : document.querySelector("[data-open-settings]");
+  window.requestAnimationFrame(() => focusTarget?.focus({ preventScroll: true }));
+}
+
+function switchView(name) {
+  if (document.body.dataset.currentView === name) return;
+
+  if (document.startViewTransition && !reduceMotion.matches) {
+    document.startViewTransition(() => renderView(name));
   } else {
-    dropZone.classList.remove("active");
+    renderView(name);
+  }
+}
+
+document.querySelectorAll("[data-open-settings]").forEach((button) => {
+  button.addEventListener("click", () => switchView("settings"));
+});
+
+document.querySelectorAll("[data-go-home]").forEach((button) => {
+  button.addEventListener("click", () => switchView("home"));
+});
+
+themeButtons.forEach((button) => {
+  button.addEventListener("click", () => applyAppearance(button.dataset.themeChoice));
+});
+
+document.querySelectorAll(".choice-card").forEach((card) => {
+  card.addEventListener("click", (event) => event.preventDefault());
+});
+
+systemDark.addEventListener("change", () => {
+  if (root.dataset.theme === "system") {
+    applyAppearance("system", false);
   }
 });
 
-convertButton.addEventListener("click", async () => {
-  if (state.busy || state.paths.length === 0) return;
-
-  state.busy = true;
-  renderSelection();
-  setStatus(
-    "Converting " + state.paths.length + " file" +
-      (state.paths.length === 1 ? "" : "s") + "..."
-  );
-
-  try {
-    let results;
-    if (pipeline.value === "image") {
-      results = await invoke("convert_images", {
-        request: {
-          inputPaths: state.paths,
-          quality: Number(quality.value),
-          outputDirectory: null,
-        },
-      });
-    } else {
-      const isAv1 = codec.value === "av1";
-      results = await invoke("convert_videos", {
-        request: {
-          inputPaths: state.paths,
-          codec: codec.value,
-          crf: Number(crf.value),
-          preset: isAv1 ? "6" : "medium",
-          outputDirectory: null,
-        },
-      });
-    }
-
-    const totalBytes = results.reduce(
-      (sum, result) => sum + result.bytesWritten,
-      0
-    );
-    setStatus(
-      "Done - wrote " + results.length + " file" +
-        (results.length === 1 ? "" : "s") + " (" +
-        (totalBytes / 1_048_576).toFixed(1) + " MB)."
-    );
-  } catch (error) {
-    setStatus(String(error), true);
-  } finally {
-    state.busy = false;
-    renderSelection();
-  }
-});
-
-renderSelection();
+applyAppearance(storedAppearance(), false);
+document.body.dataset.currentView = "home";
+document.querySelector('[data-view="home"]')?.classList.add("is-active");

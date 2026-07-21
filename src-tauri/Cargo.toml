@@ -1,7 +1,7 @@
 [package]
 name = "file-converter"
 version = "0.1.0"
-description = "High-performance Windows file converter"
+description = "A calm, local-first file converter interface"
 authors = ["File Converter contributors"]
 edition = "2024"
 rust-version = "1.85"
@@ -10,31 +10,7 @@ rust-version = "1.85"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-image = { version = "0.25", default-features = false, features = [
-  "bmp",
-  "gif",
-  "hdr",
-  "ico",
-  "jpeg",
-  "png",
-  "pnm",
-  "qoi",
-  "tga",
-  "tiff",
-  "webp",
-] }
-rayon = "1.10"
-serde = { version = "1", features = ["derive"] }
 tauri = { version = "2", features = [] }
-tokio = { version = "1", features = [
-  "fs",
-  "io-util",
-  "macros",
-  "process",
-  "rt-multi-thread",
-  "sync",
-] }
-webp = "0.3"
 
 [profile.release]
 codegen-units = 1

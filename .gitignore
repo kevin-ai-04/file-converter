@@ -1,16 +1,5 @@
-# Cargo build output (including projects nested under learn/)
-target/
-
-# Backup files created by rustfmt
-**/*.rs.bk
-
-# Windows binaries and debug symbols produced by direct rustc builds
-*.exe
-*.pdb
-
-# Node/Tauri dependencies and generated files
 node_modules/
+src-tauri/target/
 src-tauri/gen/
-
-# Third-party FFmpeg sidecar (acquire and checksum separately)
-src-tauri/binaries/*.exe
+.DS_Store
+*.log
