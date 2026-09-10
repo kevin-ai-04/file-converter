@@ -2,7 +2,7 @@
 
 A fresh desktop interface mockup for a local-first document and media converter.
 
-The current version focuses on the product shell: a landing page, Docs and Media entry points, and an appearance settings page with System, Light, Dark, and Reading modes. Conversion workflows are intentionally not implemented yet.
+The current version focuses on the product shell: a landing page, a Docs submenu, and a collapsible Settings drawer with appearance, Serif/Inter font, and text-size preferences. Browser and physical mouse Back/Forward navigation share the same view history. Conversion workflows are intentionally not implemented yet.
 
 ## Stack
 

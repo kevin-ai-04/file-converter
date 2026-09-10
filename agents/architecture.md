@@ -6,19 +6,19 @@ The project is a Tauri v2 desktop shell with a static vanilla web frontend and a
 
 ```text
 file-converter/
-├── agents/                 durable product and engineering context
-├── archive/v1/             preserved previous implementation
-├── src/                    HTML, CSS, and browser-side shell behavior
-└── src-tauri/              minimal native Tauri host
+|-- agents/                 durable product and engineering context
+|-- archive/v1/             preserved previous implementation
+|-- src/                    HTML, CSS, fonts, and shell behavior
+`-- src-tauri/              minimal native Tauri host
 ```
 
 ## Frontend responsibilities
 
-- Render the landing and Settings views.
-- Navigate between those views without a router dependency.
-- Resolve and persist the appearance preference.
+- Render the landing view, Docs submenu, and Settings drawer.
+- Navigate views with the browser history API so UI and physical mouse Back/Forward controls stay aligned.
+- Resolve and persist appearance, font, and text-size preferences.
 - React to operating-system appearance changes when System is selected.
-- Keep Docs and Media entry points visibly non-functional during the mockup milestone.
+- Keep Edit PDFs, Convert Files, and Media conversion actions visibly non-functional during the mockup milestone.
 
 ## Native responsibilities
 
@@ -26,7 +26,7 @@ For this milestone, Rust only starts the Tauri window. No commands, filesystem c
 
 ## State
 
-The only persisted state is the appearance identifier in `localStorage` under a versioned key. View state remains in memory and resets to the landing page at launch.
+Appearance, font, and text-size identifiers are stored in `localStorage` under versioned keys. View navigation uses same-document browser history and resets to the landing page at launch. The Settings drawer is transient UI state and is not added to history.
 
 ## Future boundary
 

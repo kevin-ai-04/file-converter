@@ -10,11 +10,14 @@ The current milestone is an interactive interface mockup only:
 
 - A landing page titled **File Converter**.
 - Two prominent choices: **Docs** and **Media**.
-- A dedicated Settings page.
+- A Docs submenu with **Edit PDFs** and **Convert Files** entry points.
+- A collapsible Settings drawer on the right.
 - Four appearance choices: System (default), Light, Dark, and Reading.
+- Persistent Serif/Inter font and Small/Default/Large text-size choices.
+- Browser and mouse Back/Forward navigation between views.
 - Responsive desktop layout and polished transitions.
 
-Settings navigation and appearance switching are real shell behavior. File selection, previews, conversion, queues, output settings, and filesystem operations are intentionally absent.
+Settings controls, drawer behavior, Docs navigation, and Back/Forward history are real shell behavior. File selection, previews, conversion, queues, output settings, and filesystem operations are intentionally absent.
 
 ## Product principles
 
